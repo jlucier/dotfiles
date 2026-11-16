@@ -4,7 +4,7 @@ providers:
     api: openai-completions
     apiKey: OPENCODE_LITELLM_API_KEY
     models:
-      - id: hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q5_K_XL
+      - id: qwen3.8-27b-q4-64k
         name: Qwen3.8-27B
         reasoning: true
-        contextWindow: 262144
+        contextWindow: 65536

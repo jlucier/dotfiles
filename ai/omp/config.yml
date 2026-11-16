@@ -4,7 +4,7 @@ terminal:
 disabledProviders:
   - amazon-bedrock
   - bedrock-mantle
-setupVersion: 2
+setupVersion: 3
 statusLine:
   compactThinkingLevel: false
 dev:
@@ -16,3 +16,5 @@ stt:
   enabled: true
   language: en
   submitTrigger: never
+update:
+  auto: true

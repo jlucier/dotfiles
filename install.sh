@@ -330,7 +330,6 @@ link_dir "$REPO/config/herdr" "$HOME/.config/herdr"
 # --- AI harnesses ---------------------------------------------------------
 group "AI harnesses"
 link_dir "$REPO/ai/claude"   "$HOME/.claude"
-link_dir "$REPO/ai/opencode" "$HOME/.config/opencode"
 link_dir "$REPO/ai/omp"      "$HOME/.omp/agent"
 
 # OMP and Codex share the Claude instructions without copying them.
