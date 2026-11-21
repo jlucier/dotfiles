@@ -11,7 +11,7 @@ dev:
   autoqaConsent: denied
 modelRoles:
   dictation: local/nemotron-streaming-en-0.6b
-  speech: local/kokoro
+  speech: local/phonon-31m
 stt:
   enabled: true
   language: en
