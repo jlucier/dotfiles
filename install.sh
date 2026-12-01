@@ -297,10 +297,10 @@ fi
 
 # --- ssh ------------------------------------------------------------------
 # ~/.ssh/config only includes config.d/*. The personal hosts and keys come from
-# ~/ssh_sync (a Syncthing folder) and are linked when that folder is present;
-# a work config goes into config.d/ by hand. The synced config refers to keys
-# as ~/.ssh/personal/<name>. Syncthing does not keep file modes, so the private
-# keys get chmod 600 on every run.
+# ~/ssh_sync and the work hosts and keys from ~/work_sync/ssh (Syncthing
+# folders), and each is linked when its folder is present. The synced configs
+# refer to keys as ~/.ssh/personal/<name> and ~/.ssh/perch/<name>. Syncthing
+# does not keep file modes, so the private keys get chmod 600 on every run.
 group "ssh"
 run mkdir -p -m 700 "$HOME/.ssh/config.d"
 link "$HOME/.ssh/config" "$REPO/ssh/config"
@@ -313,6 +313,16 @@ if [ -d "$HOME/ssh_sync" ]; then
   fi
 else
   skip "$HOME/.ssh/config.d/personal, $HOME/.ssh/personal" "no ~/ssh_sync"
+fi
+
+if [ -d "$HOME/work_sync/ssh" ]; then
+  link "$HOME/.ssh/config.d/work" "$HOME/work_sync/ssh/config"
+  link "$HOME/.ssh/perch"         "$HOME/work_sync/ssh/keys"
+  if [ -d "$HOME/work_sync/ssh/keys" ]; then
+    run find "$HOME/work_sync/ssh/keys" -type f ! -name '*.pub' -exec chmod 600 {} +
+  fi
+else
+  skip "$HOME/.ssh/config.d/work, $HOME/.ssh/perch" "no ~/work_sync/ssh"
 fi
 
 # --- terminals and editor -------------------------------------------------
