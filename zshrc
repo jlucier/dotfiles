@@ -87,6 +87,10 @@ grmb() {
 export PATH="$HOME/.local/bin:$PATH:/usr/local/go/bin"
 export NVM_DIR="$HOME/.nvm"
 
+# Turns off T3 Code product usage events and relay traces for the CLI and the
+# desktop app. The background service reads ~/.t3/service.env instead.
+export T3CODE_TELEMETRY_ENABLED=false
+
 litellm_keyfile=$HOME/sync/dev/litellm.key
 if test -f $litellm_keyfile; then
   export OPENCODE_LITELLM_API_KEY=$(cat $litellm_keyfile)
