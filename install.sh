@@ -17,10 +17,12 @@
 # link_dir and prune remove links whose target in the repo was deleted.
 #
 # The systemd group is Linux only, and you must opt in to it with --systemd.
-# Those timers suit a desktop that runs all the time, not a laptop.
+# It links the supernote timer and has Rex start its server at boot. Both suit
+# a desktop that runs all the time, not a laptop.
 #
 # --desktop-env sets up the whole desktop on Fedora KDE Plasma:
-#   fedora/kde/install.sh   packages, flatpaks, fonts, ghostty, shell, AI tools
+#   fedora/kde/install.sh   packages, flatpaks, fonts, ghostty, shell, AI tools,
+#                           rex
 #   (the links below)
 #   fedora/kde/plasma.sh    Caps Lock as Meta, virtual desktops, shortcuts
 #
@@ -55,8 +57,9 @@ Usage: install.sh [--dry-run] [--systemd] [--desktop-env [--personal]]
                   [--sync-wallpaper IMAGE]
 
   --dry-run           Report the changes, write nothing.
-  --systemd           Also link the systemd user units. Linux only. Use this on a
-                      desktop that runs all the time, not on a laptop.
+  --systemd           Also link the systemd user units and start the Rex server
+                      at boot. Linux only. Use this on a desktop that runs all
+                      the time, not on a laptop.
   --desktop-env       Also install the programs and apply the desktop settings.
                       Fedora KDE Plasma only.
   --personal          With --desktop-env, also install Discord and Steam.
@@ -404,6 +407,21 @@ else
 
   link "$units/supernote-export.service"  "$REPO/supernote/supernote-export.service"
   link "$units/supernote-export.timer"    "$REPO/supernote/supernote-export.timer"
+
+  # rex server install writes Rex's own rex.service and rex.socket into $units,
+  # enables rex.socket, and turns on lingering. Rex documents reruns as safe.
+  # Enabling rex.service as well starts the server at boot, not at the first
+  # rex command. The socket stays enabled, so `rex server stop` lasts only until
+  # the next rex command.
+  if ! command -v rex >/dev/null 2>&1; then
+    skip "rex server" "rex is not installed; install.sh --desktop-env installs it"
+  elif [ "$DRY_RUN" -eq 1 ]; then
+    say "RUN      rex server install"
+    say "RUN      systemctl --user enable --now rex.service"
+  else
+    rex server install
+    systemctl --user enable --now rex.service
+  fi
 fi
 
 # --- desktop environment: settings ----------------------------------------
@@ -438,7 +456,8 @@ echo "created=$created fixed=$fixed ok=$ok removed=$removed replaced=$replaced s
 if [ "$PLATFORM" = linux ] && [ "$WANT_SYSTEMD" -eq 1 ]; then
   cat <<'HINT'
 
-This script only links the systemd units. To activate the timers, run:
+This script links the supernote units but does not enable them. To activate
+the timer, run:
   systemctl --user daemon-reload
   systemctl --user enable --now supernote-export.timer
 HINT

@@ -281,6 +281,43 @@ ai_tools() {
   done
 }
 
+# --- rex ------------------------------------------------------------------
+# The tarball holds only the rex binary, which goes to ~/.local/bin. The latest
+# URL redirects to a URL named for the build's commit, so reruns compare that
+# commit with the installed one. A running server keeps the binary it started
+# with. Restart rex.service to run a new one, which ends every Rex session.
+REX_URL=https://blob.superlogical.com/download/rex/stable/latest/rex-linux-amd64.tar.gz
+
+rex_install() {
+  group "rex"
+
+  local latest installed tmp bin="$HOME/.local/bin"
+
+  latest="$(curl -fsSI -o /dev/null -w '%{redirect_url}' "$REX_URL" \
+    | sed -n 's|.*/stable/\([0-9a-f]\{40\}\)/.*|\1|p')"
+  if [ -z "$latest" ]; then
+    echo "could not read the latest rex commit from the redirect of $REX_URL" >&2
+    return 1
+  fi
+
+  installed="$("$bin/rex" version --json 2>/dev/null | jq -r .commit || true)"
+  if [ "$installed" = "$latest" ]; then
+    echo "OK       rex ${latest:0:12}"
+    return 0
+  fi
+
+  tmp="$(mktemp -d)"
+  curl -fsSL "$REX_URL" | tar -xz -C "$tmp" rex
+
+  # Rename into place, so the server's running binary is not overwritten.
+  mkdir -p "$bin"
+  install -m 755 "$tmp/rex" "$bin/rex.new"
+  mv -f "$bin/rex.new" "$bin/rex"
+  rm -rf "$tmp"
+
+  echo "installed rex ${latest:0:12}"
+}
+
 # --- services -------------------------------------------------------------
 services() {
   group "services"
@@ -298,6 +335,7 @@ fonts
 ghostty
 shell
 ai_tools
+rex_install
 services
 
 cat <<'HINT'

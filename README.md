@@ -18,11 +18,13 @@ idempotent, so a rerun leaves correct links alone and repoints wrong ones.
 
 The `supernote` systemd user units are Linux only and opt in, because the
 timer suits a desktop that runs all the time. `--systemd` only links them. To
-enable them, see `supernote/README.md`.
+enable them, see `supernote/README.md`. `--systemd` also runs
+`rex server install` and enables `rex.service`, so the Rex server starts at
+boot and keeps running after logout.
 
 `--desktop-env` works on Fedora KDE Plasma only. It runs
 `fedora/kde/install.sh` (packages, flatpaks, fonts, a ghostty build, oh-my-zsh,
-tpm, the AI tools) before the links, and `fedora/kde/plasma.sh` (Caps Lock as
+tpm, the AI tools, Rex) before the links, and `fedora/kde/plasma.sh` (Caps Lock as
 Meta, five virtual desktops, global shortcuts) after them. Both scripts are
 idempotent and can run on their own. Shortcut changes take effect after a
 logout.
