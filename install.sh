@@ -38,7 +38,6 @@
 #   fedora/kde/1password-allowed-browsers   same
 #   fedora/bspwm/*            legacy bspwm desktop, see fedora/bspwm/install.sh
 #   supernote/*.py            the systemd units run it by absolute path
-#   meeting-followups/*.sh    the systemd unit runs it by absolute path
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -390,16 +389,14 @@ fi
 # --- systemd user units (Linux only, opt in) ------------------------------
 group "systemd user units"
 if [ "$PLATFORM" != linux ]; then
-  skip "supernote-export, meeting-followups units" "systemd, Linux only"
+  skip "supernote-export units" "systemd, Linux only"
 elif [ "$WANT_SYSTEMD" -eq 0 ]; then
-  skip "supernote-export, meeting-followups units" "opt in with --systemd"
+  skip "supernote-export units" "opt in with --systemd"
 else
   units="$HOME/.config/systemd/user"
 
   link "$units/supernote-export.service"  "$REPO/supernote/supernote-export.service"
   link "$units/supernote-export.timer"    "$REPO/supernote/supernote-export.timer"
-  link "$units/meeting-followups.service" "$REPO/meeting-followups/meeting-followups.service"
-  link "$units/meeting-followups.timer"   "$REPO/meeting-followups/meeting-followups.timer"
 fi
 
 # --- desktop environment: settings ----------------------------------------
@@ -437,6 +434,5 @@ if [ "$PLATFORM" = linux ] && [ "$WANT_SYSTEMD" -eq 1 ]; then
 This script only links the systemd units. To activate the timers, run:
   systemctl --user daemon-reload
   systemctl --user enable --now supernote-export.timer
-  systemctl --user enable --now meeting-followups.timer
 HINT
 fi

@@ -16,10 +16,9 @@ idempotent, so a rerun leaves correct links alone and repoints wrong ones.
 ```
 
 
-The systemd user units (`supernote`, `meeting-followups`) are Linux only and
-opt in, because those timers suit a desktop that runs all the time. `--systemd`
-only links them. To enable them, see `supernote/README.md` and
-`meeting-followups/README.md`.
+The `supernote` systemd user units are Linux only and opt in, because the
+timer suits a desktop that runs all the time. `--systemd` only links them. To
+enable them, see `supernote/README.md`.
 
 `--desktop-env` works on Fedora KDE Plasma only. It runs
 `fedora/kde/install.sh` (packages, flatpaks, fonts, a ghostty build, oh-my-zsh,
