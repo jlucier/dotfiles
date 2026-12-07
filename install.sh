@@ -336,6 +336,13 @@ group "herdr"
 # link the config file into the directory instead of linking the directory.
 link_dir "$REPO/config/herdr" "$HOME/.config/herdr"
 
+# --- rex ------------------------------------------------------------------
+group "rex"
+# Link the files, not the directory, so anything Rex writes into ~/.config/rex
+# stays out of the repo. init.lua loads ~/work_sync/dev/rex/local.lua itself
+# when it exists, so that file needs no link.
+link_dir "$REPO/config/rex" "$HOME/.config/rex"
+
 # --- AI harnesses ---------------------------------------------------------
 group "AI harnesses"
 link_dir "$REPO/ai/claude"   "$HOME/.claude"
